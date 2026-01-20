@@ -1,0 +1,332 @@
+/* App Layout */
+.chat-app-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 200px;
+  background-color: #f2f2f7;
+  border-right: 1px solid #ccc;
+  padding-top: 10px;
+  flex-shrink: 0;
+}
+
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar li {
+  padding: 12px 18px;
+  font-size: 16px;
+  border-bottom: 1px solid #ddd;
+  cursor: pointer;
+}
+
+.sidebar a {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.sidebar a.active {
+  background-color: #d0d0d8;
+  font-weight: 600;
+}
+
+/* Chat Panel */
+.chat-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Chat Window */
+.chat-window {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #f9f9f9;
+  overflow: hidden;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+
+/* Message Bubbles */
+.message-wrapper {
+  display: flex;
+  margin: 8px 0;
+}
+
+.message-wrapper.me {
+  justify-content: flex-end;
+}
+
+.message-wrapper.them {
+  justify-content: flex-start;
+}
+
+.message {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  position: relative;
+  word-break: break-word;
+}
+
+.message.me {
+  background-color: rgb(248, 76, 119);
+  color: white;
+  border-bottom-right-radius: 0px;
+}
+
+.message.them {
+  background-color: #e5e5ea;
+  color: black;
+  border-bottom-left-radius: 0px;
+}
+
+/* Tone Selector */
+.tone-selector {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  max-height: 0;
+  opacity: 0;
+}
+
+.tone-selector.visible {
+  max-height: 60px;
+  opacity: 1;
+}
+
+.tone-button {
+  font-size: 22px;
+  background: #eef2ff;
+  border: none;
+  border-radius: 12px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.tone-button.selected {
+  background: rgb(248, 76, 119);
+  color: white;
+}
+
+.tone-button:hover {
+  background: #dcdfff;
+}
+
+
+/* Bottom Panel */
+.bottom-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  background-color: #fff;
+  border-top: 1px solid #ccc;
+}
+
+/* Input Bar */
+.input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-bar input {
+  flex: 1;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 15px;
+  border-radius: 20px;
+  border: 1px solid #ccc;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.send-button {
+  width: 38px;
+  height: 38px;
+  background-color: rgb(248, 76, 119);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Chat Header */
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background-color: white;
+  border-bottom: 1px solid #e6e6e6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.contact-info {
+  display: flex;
+  align-items: center;
+}
+
+.contact-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 10px;
+  border: 2px solid white;
+}
+
+.contact-name {
+  font-weight: 600;
+  font-size: 17px;
+  color: #222;
+}
+
+.settings-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+}
+
+.bubble.explanation {
+  background-color: rgb(199, 151, 163);
+  border-left: 4px solid #999;
+  font-style: italic;
+}
+
+/* Explanation bubble: visually stacked and styled */
+.message-wrapper.explanation {
+  margin-top: 4px;
+}
+
+.message.explanation {
+  background-color: rgb(199, 151, 163);
+  color: white;
+  font-style: italic;
+  border-left: 4px solid #999;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  max-width: 65%;
+}
+
+/* Explanation toggle button */
+.explanation-toggle-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 0.8em;
+  text-decoration: underline;
+  margin-top: 6px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.message.them .explanation-toggle-btn {
+  color: #000;
+}
+
+.bubble-text {
+  white-space: pre-wrap;
+}
+
+.reaction-bar {
+  position: absolute;
+  top: -40px;
+  display: flex;
+  gap: 10px;
+  background: white;
+  padding: 6px 10px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+}
+
+.reaction-btn {
+  font-size: 18px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.message-wrapper {
+  position: relative; /* so the .reaction-bar can anchor to it */
+  overflow: visible;  /* IMPORTANT: allow the emoji bar to overflow */
+  z-index:1;
+}
+
+
+.reaction-bar.right {
+  right: 0;
+}
+
+.reaction-bar.left {
+  left: 0;
+}
+
+
+
+.reaction-btn:hover {
+  transform: scale(1.2);
+}
+
+
+.reaction-row {
+  position: absolute;
+  top: -12px;
+  display: flex;
+  gap: 4px;
+}
+
+.reaction-row.left {
+  left: -8px;
+}
+
+.reaction-row.right {
+  right: -8px;
+}
+
+.reaction-emoji {
+  font-size: 14px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  padding: 1px 5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
