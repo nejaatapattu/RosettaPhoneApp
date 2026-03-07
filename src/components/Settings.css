@@ -1,26 +1,26 @@
 .settings-page {
- background: linear-gradient(to bottom right, #fef1f4, #f0f0ff);
+  background: linear-gradient(to bottom right, #fef1f4, #f0f0ff);
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 3rem;
-  background-color: #f9f9f9;
   min-height: 100vh;
 }
 
 .settings-card {
   background-color: white;
-  padding: 3rem 3rem;
+  padding: 3rem;
   border-radius: 1.5rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
   max-width: 600px;
   width: 100%;
-  min-height: 400px; /* <-- add this */
+  min-height: 400px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   box-sizing: border-box;
 }
+
 .settings-card h1 {
   margin-bottom: 1rem;
   color: #f84c77;
@@ -35,7 +35,8 @@
 .settings-card select {
   width: 100%;
   padding: 0.5rem;
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
+  margin-bottom: 2rem;
   border-radius: 0.5rem;
   border: 1px solid #ccc;
   font-size: 1rem;
@@ -52,8 +53,11 @@
   border-left: 5px solid #f84c77;
 }
 
-.settings-card select {
-  margin-top: 0.75rem;
-  margin-bottom: 2rem; /* extra spacing after select */
+.back-button {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  color: #f84c77;
+  padding: 0;
+  margin-bottom: 1rem;
 }
-

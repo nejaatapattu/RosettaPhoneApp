@@ -1,59 +1,42 @@
-## Setup
+## Rosetta Phone
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/uchiha-saga/UI_Principles_React_GUI.git
+Two-user chat app with tone-aware translation.
 
-2. Install node from this website  https://nodejs.org
-   Download the LTS version
-   Check if you have it installed in your system by this command
-   ```bash
-   node -v
-   npm -v
-   ```
+## Run Locally
 
-3. SKIP: If you are creating the React project from scratch, then you can create the react workspace by this command:
-   ```bash
-   npx create-react-app form-builder
-   ```
+1. Install dependencies
 
-   Then navigate to the "form-builder" folder
-   ```bash
-   cd form-builder
-   ```
-   
-   Then install npm
-   
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
 
-   Then run the project
-   ```bash
-   npm run
-   ```
+2. Start API server (terminal 1)
 
-   Or you can use Vite + ReactJS:
-  ```bash
-  npm create vite
-  ```
+```bash
+npm run api
+```
 
-  It will ask you to create the folder name, let us say "form-builder"
+3. Start Vite app (terminal 2)
 
-  Then navigate to the "form-builder" folder
-  ```bash
-  cd form-builder
-  ```
-   
-4. How to view the project: 
-  Navigate to the RosettaPhone folder through terminal using cd RosettaPhone
-  If it's your first time using react then do this:ls
-    install npm
-    ```bash
-    npm install
-    ```
+```bash
+npm run dev
+```
 
-  To just run the project enter "npm run dev" like below.
-  ```bash
-  npm run dev 
-  ```
+4. Open the app in your browser and pick a user on the intro screen.
+
+## Environment Variables
+
+Frontend (`.env`):
+
+```bash
+VITE_API_BASE_URL=http://localhost:8787
+```
+
+Backend (shell env before `npm run api`):
+
+```bash
+GEMINI_API_KEY=your_key_here
+PORT=8787
+```
+
+If `GEMINI_API_KEY` is not set, the API returns a safe placeholder translation.

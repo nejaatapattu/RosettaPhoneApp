@@ -1,54 +1,63 @@
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useNavigate, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import "./Settings.css"; 
+import { useSession } from "../context/SessionContext";
+import { getUserProfile, updateUserLanguage } from "../services/api";
+import "./Settings.css";
 
 const Settings = () => {
-  const [searchParams] = useSearchParams();
-  const myName = searchParams.get("me") ?? "";
   const navigate = useNavigate();
-
+  const { currentUser } = useSession();
   const [language, setLanguage] = useState("English");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (myName) {
-      const saved = localStorage.getItem(`inputLanguage:${myName}`);
-      if (saved) setLanguage(saved);
-    }
-  }, [myName]);
+    const load = async () => {
+      if (!currentUser) return;
+      try {
+        const profile = await getUserProfile(currentUser);
+        setLanguage(profile.inputLanguage);
+      } catch (error) {
+        console.error("Failed to load user profile", error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    load();
+  }, [currentUser]);
+
+  const handleChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+    if (!currentUser) return;
+
     const lang = e.target.value;
     setLanguage(lang);
-    if (myName) {
-      localStorage.setItem(`inputLanguage:${myName}`, lang);
+
+    try {
+      await updateUserLanguage(currentUser, lang);
+    } catch (error) {
+      console.error("Failed to update language", error);
     }
   };
 
-  if (!myName) {
-    return (
-      <div className="settings-page">
-        <div className="settings-card error">
-          <h2>Error</h2>
-          <p>Please add <code>?me=YourName</code> to the URL to edit your settings.</p>
-        </div>
-      </div>
-    );
+  if (!currentUser) {
+    return <Navigate to="/login" replace />;
   }
 
   return (
     <div className="settings-page">
       <div className="settings-card">
-        <button className="back-button" onClick={() => navigate(-1)}>← Back</button> 
+        <button className="back-button" onClick={() => navigate("/chat")}>← Back</button>
         <h1>Settings</h1>
         <p>
-          <strong>User:</strong> <span className="username">{myName}</span>
+          <strong>User:</strong> <span className="username">{currentUser}</span>
         </p>
         <label htmlFor="language-select">Choose your input language:</label>
-        <select id="language-select" value={language} onChange={handleChange}>
+        <select id="language-select" value={language} onChange={handleChange} disabled={loading}>
           <option value="English">English</option>
           <option value="German">German</option>
           <option value="French">French</option>
           <option value="Japanese">Japanese</option>
+          <option value="Spanish">Spanish</option>
         </select>
       </div>
     </div>

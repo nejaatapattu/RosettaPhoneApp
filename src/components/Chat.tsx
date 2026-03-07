@@ -1,7 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import type { Message, Tone } from '../types/Message';
-import MessageBubble from './MessageBubble';
-import InputBar from './InputBar';
+import { useEffect, useRef, useState } from "react";
+import type { Message, Tone } from "../types/Message";
+import MessageBubble from "./MessageBubble";
+import InputBar from "./InputBar";
+import {
+  getMessages,
+  getUserProfile,
+  postMessage,
+  reactToMessage,
+  translateMessage,
+} from "../services/api";
 
 interface ChatProps {
   contactName: string;
@@ -10,122 +17,121 @@ interface ChatProps {
 
 const Chat = ({ contactName, myName }: ChatProps) => {
   const [messages, setMessages] = useState<Message[]>([]);
-  const channelRef = useRef<BroadcastChannel | null>(null);
-  const [targetLanguage, setTargetLanguage] = useState<string>("English"); // default fallback
-
-
-  const API_KEY = '';
-  const GEMINI_URL = ``;
+  const [targetLanguage, setTargetLanguage] = useState<string>("English");
+  const [isSending, setIsSending] = useState(false);
+  const pollRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const channel = new BroadcastChannel('chat');
-    channelRef.current = channel;
+    let cancelled = false;
 
-    channel.onmessage = (event) => {
-      const data = event.data;
+    const syncMessages = async () => {
+      try {
+        const latest = await getMessages(myName, contactName);
+        if (cancelled) return;
 
-  if (data.type === "reaction") {
+        setMessages((prev) => {
+          const prevById = new Map(prev.map((msg) => [msg.id, msg]));
+          return latest.map((msg) => ({
+            ...msg,
+            // Per-view default:
+            // - Incoming messages: show translation first
+            // - Outgoing messages: show original first
+            isTranslated: prevById.get(msg.id)?.isTranslated ?? msg.sender !== myName,
+          }));
+        });
+      } catch (error) {
+        console.error("Failed to sync messages", error);
+      }
+    };
+
+    syncMessages();
+    pollRef.current = window.setInterval(syncMessages, 1000);
+
+    return () => {
+      cancelled = true;
+      if (pollRef.current) {
+        window.clearInterval(pollRef.current);
+      }
+    };
+  }, [myName, contactName]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const syncTargetLanguage = async () => {
+      try {
+        const profile = await getUserProfile(contactName);
+        if (!cancelled) {
+          setTargetLanguage(profile.inputLanguage || "English");
+        }
+      } catch (error) {
+        console.error("Failed to sync recipient language", error);
+      }
+    };
+
+    syncTargetLanguage();
+    const interval = window.setInterval(syncTargetLanguage, 5000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [contactName]);
+
+  const handleSendMessage = async (text: string, tone: Tone) => {
+    if (!text.trim() || isSending) return;
+
+    setIsSending(true);
+    try {
+      const { translation, explanation, explanationLabel } = await fetchTranslationMsg(text, tone);
+
+      const pending: Omit<Message, "id"> = {
+        sender: myName,
+        text,
+        translatedText: translation,
+        metaphorExplanation: explanation,
+        explanationLabel,
+        isTranslated: true,
+        tone,
+        contact: contactName,
+        reactions: {},
+      };
+
+      const created = await postMessage(pending);
+      setMessages((prev) => [...prev, { ...created, isTranslated: false }]);
+    } catch (error) {
+      console.error("Failed to send message", error);
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const handleReact = async (messageId: number, emoji: string) => {
     setMessages((prev) =>
       prev.map((msg) =>
-        msg.id === data.messageId
+        msg.id === messageId
           ? {
               ...msg,
               reactions: {
                 ...(msg.reactions || {}),
-                [data.user]: data.emoji,
+                [myName]: emoji,
               },
             }
           : msg
       )
     );
-    return; // skip processing as a message
-  }
-      const msg = event.data as Message;
 
-      if (
-        (msg.sender === contactName && msg.contact === myName) ||
-        (msg.sender === myName && msg.contact === contactName)
-      ) {
-        setMessages((prev) => {
-          if (prev.some((m) => m.id === msg.id)) return prev;
-          return [...prev, msg];
-        });
-      }
-
-      
-    };
-
-    
-
-    return () => {
-      channel.close();
-    };
-  }, [myName, contactName]);
-
-  useEffect(() => {
-  const sync = () => {
-    const otherLang = localStorage.getItem(`inputLanguage:${contactName}`);
-    if (otherLang) setTargetLanguage(otherLang);
+    try {
+      const updated = await reactToMessage(messageId, myName, emoji);
+      setMessages((prev) => prev.map((msg) => (msg.id === messageId ? updated : msg)));
+    } catch (error) {
+      console.error("Failed to react", error);
+    }
   };
-  sync();
-  window.addEventListener('storage', sync);
-  return () => window.removeEventListener('storage', sync);
-}, [contactName]);
-
-
-  //added to fetch other user's input language.
-
-
-
-  const handleSendMessage = async (text: string, tone: Tone) => {
-    const { translation, explanation, explanationLabel } = await fetchTranslationMsg(text, tone);
-
-    const msg: Message = {
-      id: Date.now(),
-      sender: myName,
-      text,
-      translatedText: translation,
-      metaphorExplanation: explanation,
-      explanationLabel,
-      isTranslated: true,
-      tone,
-      contact: contactName,
-    };
-
-    setMessages((prev) => [...prev, msg]);
-    channelRef.current?.postMessage(msg);
-  };
-
-  const handleReact = (messageId: number, emoji: string) => {
-  setMessages((prev) =>
-    prev.map((msg) =>
-      msg.id === messageId
-        ? {
-            ...msg,
-            reactions: {
-              ...(msg.reactions || {}),
-              [myName]: emoji,
-            },
-          }
-        : msg
-    )
-  );
-
-  channelRef.current?.postMessage({
-    type: "reaction",
-    messageId,
-    emoji,
-    user: myName,
-  });
-};
-
-
 
   const toggleTranslation = (id: number) => {
     setMessages((prev) =>
-      prev.map((msg) =>
-        msg.id === id ? { ...msg, isTranslated: !msg.isTranslated } : msg
-      )
+      prev.map((msg) => (msg.id === id ? { ...msg, isTranslated: !msg.isTranslated } : msg))
     );
   };
 
@@ -133,57 +139,16 @@ const Chat = ({ contactName, myName }: ChatProps) => {
     text: string,
     tone: Tone
   ): Promise<{ translation: string; explanation?: string; explanationLabel?: string }> => {
-    const prompt = `
-      Translate this sentence to ${targetLanguage} with a ${tone} tone and write nothing else: "${text}".
-      If there is a metaphor present, translate it literally but say it is a metaphor in parentheses,
-      and write the intended meaning below the literal translation with -- on either side of everything that is not the literal translation.
-    `;
-
-    const response = await fetch(GEMINI_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [{ text: prompt }],
-          },
-        ],
-      }),
-    });
-
-    if (!response.ok) {
-      console.error('Error contacting Gemini API');
-      return { translation: '*translation failed*' };
+    try {
+      return await translateMessage(text, tone, targetLanguage);
+    } catch (error) {
+      console.error("Translation request failed", error);
+      return { translation: "*translation failed*" };
     }
-
-    const data = await response.json();
-    const full = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join(' ').trim() ?? '*no translation*';
-
-    const [rawTranslation, explanationLine] = full.split('--').map((s) => s.trim());
-
-    // Extract label from parentheses in the translation
-    let translation = rawTranslation;
-    let explanationLabel: string | undefined;
-
-    const match = rawTranslation.match(/\(([^)]+)\)/);
-    if (match) {
-      explanationLabel = match[1]; // e.g. "metaphor"
-      translation = rawTranslation.replace(match[0], '').trim(); // remove "(metaphor)"
-    }
-
-    return {
-      translation,
-      explanation: explanationLine || undefined,
-      explanationLabel,
-    };
   };
 
   return (
     <div className="chat-panel">
-      
-
       <div className="chat-window">
         <div className="messages">
           {messages
@@ -193,10 +158,7 @@ const Chat = ({ contactName, myName }: ChatProps) => {
                 (msg.sender === myName && msg.contact === contactName)
             )
             .map((msg) => (
-              <div
-                key={msg.id}
-                className={`message-wrapper ${msg.sender === myName ? 'me' : 'them'}`}
-              >
+              <div key={msg.id} className={`message-wrapper ${msg.sender === myName ? "me" : "them"}`}>
                 <MessageBubble
                   message={msg}
                   myName={myName}
@@ -208,7 +170,7 @@ const Chat = ({ contactName, myName }: ChatProps) => {
         </div>
       </div>
 
-      <InputBar onSend={handleSendMessage} />
+      <InputBar onSend={handleSendMessage} disabled={isSending} />
     </div>
   );
 };

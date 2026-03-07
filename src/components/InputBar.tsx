@@ -3,6 +3,7 @@ import type { Tone } from "../types/Message";
 
 interface Props {
   onSend: (text: string, tone: Tone) => void;
+  disabled?: boolean;
 }
 
 const toneOptions: { label: string; value: Tone }[] = [
@@ -12,29 +13,27 @@ const toneOptions: { label: string; value: Tone }[] = [
   { label: "😏", value: "sarcastic" },
 ];
 
-const InputBar = ({ onSend }: Props) => {
+const InputBar = ({ onSend, disabled = false }: Props) => {
   const [input, setInput] = useState("");
   const [selectedTone, setSelectedTone] = useState<Tone>("informal");
 
   const handleSend = () => {
-    if (input.trim() === "") return;
+    if (input.trim() === "" || disabled) return;
     onSend(input, selectedTone);
     setInput("");
-    setSelectedTone("neutral");
+    setSelectedTone("informal");
   };
 
   return (
     <div className="input-bar-wrapper">
-      {/* TONE SELECTOR ABOVE INPUT */}
       {input && (
         <div className="tone-options">
           {toneOptions.map((tone) => (
             <button
               key={tone.value}
-              className={`tone-button ${
-                selectedTone === tone.value ? "selected" : ""
-              }`}
+              className={`tone-button ${selectedTone === tone.value ? "selected" : ""}`}
               onClick={() => setSelectedTone(tone.value)}
+              disabled={disabled}
             >
               {tone.label}
             </button>
@@ -42,25 +41,23 @@ const InputBar = ({ onSend }: Props) => {
         </div>
       )}
 
-      {/* INPUT BAR ROW */}
       <div className="input-bar">
         <input
           type="text"
-          placeholder="Type a message"
+          placeholder={disabled ? "Sending..." : "Type a message"}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
+          disabled={disabled}
         />
         {input && (
           <span className="tone-tag">
-            /{selectedTone === "sarcastic"
-              ? "sarc"
-              : selectedTone === "playful"
-              ? "play"
-              : selectedTone}
+            /{selectedTone === "sarcastic" ? "sarc" : selectedTone}
           </span>
         )}
-        <button onClick={handleSend}>➤</button>
+        <button onClick={handleSend} disabled={disabled}>
+          ➤
+        </button>
       </div>
     </div>
   );

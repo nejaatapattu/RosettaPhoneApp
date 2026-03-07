@@ -56,7 +56,7 @@ const MessageBubble = ({ message, myName, onToggleTranslation, onReact }: Props)
           {/* ✅ Reaction Bubble */}
           {Object.keys(reactions).length > 0 && (
             <div className={`reaction-row ${isMe ? "left" : "right"}`}>
-              {Object.entries(reactions).map(([user, emoji], i) => (
+              {Object.entries(reactions).map(([, emoji], i) => (
                 <span key={i} className="reaction-emoji">
                   {emoji}
                 </span>
