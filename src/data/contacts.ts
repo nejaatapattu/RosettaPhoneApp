@@ -1,3 +1,6 @@
+/**
+ * Seed contact names and avatar mappings used by the chat sidebar and header.
+ */
 export const contacts = ["Grandpa", "Elio", "Jorge", "Riley"];
 
 export const contactAvatars: Record<string, string> = {

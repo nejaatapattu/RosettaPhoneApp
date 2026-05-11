@@ -1,63 +1,89 @@
+/* Styles for the user settings screen and language selection card. */
 .settings-page {
-  background: linear-gradient(to bottom right, #fef1f4, #f0f0ff);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 3rem;
   min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background:
+    radial-gradient(circle at 0% 0%, #f3f8ff 0, transparent 35%),
+    radial-gradient(circle at 100% 100%, #dbe9ff 0, transparent 42%),
+    var(--bg-base);
 }
 
 .settings-card {
-  background-color: white;
-  padding: 3rem;
-  border-radius: 1.5rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  max-width: 600px;
-  width: 100%;
-  min-height: 400px;
+  width: min(620px, 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #edf3ff 100%);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-8);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  box-sizing: border-box;
+  gap: var(--space-3);
+  animation: fade-rise var(--dur-med) ease;
 }
 
 .settings-card h1 {
-  margin-bottom: 1rem;
-  color: #f84c77;
+  font-size: var(--type-5);
+}
+
+.settings-card p {
+  color: var(--text-muted);
 }
 
 .settings-card label {
   display: block;
-  margin-top: 1rem;
-  font-weight: bold;
+  margin-top: var(--space-4);
+  font-weight: 700;
+  color: var(--text-base);
 }
 
 .settings-card select {
   width: 100%;
-  padding: 0.5rem;
-  margin-top: 0.75rem;
-  margin-bottom: 2rem;
-  border-radius: 0.5rem;
-  border: 1px solid #ccc;
-  font-size: 1rem;
+  margin-top: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-strong);
+  padding: 10px 12px;
 }
 
 .username {
-  background: #f84c77;
-  color: white;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.5rem;
-}
-
-.error {
-  border-left: 5px solid #f84c77;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  padding: 2px 10px;
+  margin-left: 6px;
+  font-weight: 700;
 }
 
 .back-button {
-  align-self: flex-start;
+  width: fit-content;
   background: transparent;
-  border: none;
-  color: #f84c77;
-  padding: 0;
-  margin-bottom: 1rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 7px 12px;
+  transition: all var(--dur-fast) ease;
+}
+
+.back-button:hover {
+  background: var(--surface);
+  color: var(--text-strong);
+}
+
+@media (max-width: 640px) {
+  .settings-page {
+    padding: var(--space-4);
+  }
+
+  .settings-card {
+    padding: var(--space-6);
+  }
+
+  .settings-card h1 {
+    font-size: var(--type-4);
+  }
 }

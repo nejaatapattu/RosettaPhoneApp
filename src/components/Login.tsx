@@ -1,6 +1,9 @@
+/**
+ * Login screen for returning users, including form submission and auth error handling.
+ */
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { useSession } from "../context/SessionContext";
+import { useSession } from "../context/useSession";
 import "./Auth.css";
 
 const Login = () => {

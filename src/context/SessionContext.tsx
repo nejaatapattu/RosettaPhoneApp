@@ -1,11 +1,7 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+/**
+ * Shared authentication context that syncs Firebase Auth state with the React app.
+ */
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   browserSessionPersistence,
   createUserWithEmailAndPassword,
@@ -18,17 +14,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../services/firebase";
 import { contacts } from "../data/contacts";
-
-interface SessionContextValue {
-  currentUser: string | null;
-  firebaseUser: User | null;
-  loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, displayName: string) => Promise<void>;
-  logout: () => Promise<void>;
-}
-
-const SessionContext = createContext<SessionContextValue | null>(null);
+import { SessionContext } from "./session-context";
 
 const legacyNames = new Set(contacts.map((name) => name.toLowerCase()));
 
@@ -102,13 +88,4 @@ export const SessionProvider = ({ children }: { children: ReactNode }) => {
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
-};
-
-export const useSession = () => {
-  const context = useContext(SessionContext);
-  if (!context) {
-    throw new Error("useSession must be used inside SessionProvider");
-  }
-
-  return context;
 };

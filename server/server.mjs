@@ -1,3 +1,6 @@
+/**
+ * Local API server for user data, messaging, reactions, and tone-aware translation.
+ */
 import http from "node:http";
 import { URL } from "node:url";
 
@@ -157,6 +160,29 @@ const server = http.createServer(async (req, res) => {
       ...(target.reactions || {}),
       [body.user]: body.emoji,
     };
+
+    sendJson(res, 200, target);
+    return;
+  }
+
+  if (req.method === "PATCH" && /^\/api\/messages\/\d+$/.test(url.pathname)) {
+    const messageIdFromPath = Number(url.pathname.split("/")[3]);
+    const body = await readBody(req);
+
+    if (typeof body.translatedText !== "string" || !body.translatedText.trim()) {
+      sendJson(res, 400, { error: "translatedText is required" });
+      return;
+    }
+
+    const target = messages.find((msg) => msg.id === messageIdFromPath);
+    if (!target) {
+      sendJson(res, 404, { error: "message not found" });
+      return;
+    }
+
+    target.translatedText = body.translatedText.trim();
+    target.metaphorExplanation = undefined;
+    target.explanationLabel = undefined;
 
     sendJson(res, 200, target);
     return;

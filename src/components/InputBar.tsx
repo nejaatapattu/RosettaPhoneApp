@@ -1,3 +1,6 @@
+/**
+ * Message composer for the chat screen, including tone selection and send behavior.
+ */
 import { useState } from "react";
 import type { Tone } from "../types/Message";
 

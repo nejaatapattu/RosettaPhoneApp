@@ -1,3 +1,6 @@
+/**
+ * Shared message and tone type definitions used by the chat UI and API layer.
+ */
 
 export type Tone = "serious" | "formal" | "informal" | "sarcastic";
 

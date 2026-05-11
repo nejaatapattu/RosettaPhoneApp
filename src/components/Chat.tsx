@@ -1,3 +1,6 @@
+/**
+ * Conversation view that syncs messages, sends new ones, and toggles translations per message.
+ */
 import { useEffect, useRef, useState } from "react";
 import type { Message, Tone } from "../types/Message";
 import MessageBubble from "./MessageBubble";
@@ -8,6 +11,7 @@ import {
   postMessage,
   reactToMessage,
   translateMessage,
+  updateMessageTranslation,
 } from "../services/api";
 
 interface ChatProps {
@@ -129,6 +133,54 @@ const Chat = ({ contactName, myName }: ChatProps) => {
     }
   };
 
+  const handleTranslationUpdate = async (messageId: number, translatedText: string) => {
+    const cleaned = translatedText.trim();
+    if (!cleaned) return;
+
+    const currentMessage = messages.find((msg) => msg.id === messageId);
+    if (!currentMessage) return;
+
+    setMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === messageId
+          ? {
+              ...msg,
+              translatedText: cleaned,
+              metaphorExplanation: undefined,
+              explanationLabel: undefined,
+              isTranslated: true,
+            }
+          : msg
+      )
+    );
+
+    try {
+      const updated = await updateMessageTranslation(messageId, cleaned);
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === messageId
+            ? {
+                ...updated,
+                isTranslated: true,
+              }
+            : msg
+        )
+      );
+    } catch (error) {
+      console.error("Failed to update translation", error);
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === messageId
+            ? {
+                ...currentMessage,
+              }
+            : msg
+        )
+      );
+      throw error;
+    }
+  };
+
   const toggleTranslation = (id: number) => {
     setMessages((prev) =>
       prev.map((msg) => (msg.id === id ? { ...msg, isTranslated: !msg.isTranslated } : msg))
@@ -164,6 +216,7 @@ const Chat = ({ contactName, myName }: ChatProps) => {
                   myName={myName}
                   onToggleTranslation={() => toggleTranslation(msg.id)}
                   onReact={handleReact}
+                  onUpdateTranslation={handleTranslationUpdate}
                 />
               </div>
             ))}

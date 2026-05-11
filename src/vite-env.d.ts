@@ -1,3 +1,6 @@
+/**
+ * Type declarations for the Vite environment variables used by the frontend.
+ */
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {

@@ -1,6 +1,9 @@
+/**
+ * User settings screen for viewing the active account and updating language preference.
+ */
 import { useNavigate, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { useSession } from "../context/SessionContext";
+import { useSession } from "../context/useSession";
 import { getUserProfile, updateUserLanguage } from "../services/api";
 import "./Settings.css";
 

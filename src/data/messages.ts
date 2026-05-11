@@ -1,3 +1,6 @@
+/**
+ * Sample message seed data for local development and early UI prototyping.
+ */
 import type { Message } from "../types/Message";
 
 export const initialMessages: Message[] = [

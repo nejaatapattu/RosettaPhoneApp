@@ -1,6 +1,9 @@
+/**
+ * Registration screen for creating a new user account and validating usernames.
+ */
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { useSession } from "../context/SessionContext";
+import { useSession } from "../context/useSession";
 import "./Auth.css";
 
 const Register = () => {
